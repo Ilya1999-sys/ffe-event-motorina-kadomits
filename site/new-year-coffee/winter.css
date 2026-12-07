@@ -1,0 +1,29 @@
+body{background:#ebdbc9;--photo:url(facade.webp)}
+body:not([data-step=outside]){--photo:url(handoff.webp)}
+.winter{position:fixed;inset:0;pointer-events:none;background:#ebdbc9;overflow:hidden}
+.rail{position:absolute;top:0;bottom:0;width:max(0px,calc((100vw - 100dvh * 4 / 3) / 2));overflow:hidden}
+.left{left:0}.right{right:0}
+.rail img{position:absolute;width:min(64%,155px,17dvh);height:18%;object-fit:contain;left:14%;top:5%;animation:float 7s ease-in-out infinite alternate}
+.left img:nth-child(2){left:30%;top:28%;animation-delay:-3s}
+.left img:nth-child(3){top:53%;animation-delay:-6s}
+.left img:nth-child(4){left:28%;top:75%;animation-delay:-1.5s}
+.right .arrow{top:46%;left:17%;width:min(65%,180px);height:24%;animation:arrow-drift 9s ease-in-out infinite}
+.rail i{position:absolute;top:0;border-radius:50%;width:var(--diameter);height:var(--diameter);background:#fffaf4;box-shadow:0 1px 2px #866d4e22;animation:snowfall 12s linear infinite}
+@keyframes float{from{transform:translate(-5%,10%) rotate(-5deg)}to{transform:translate(6%,-10%) rotate(5deg)}}
+@keyframes arrow-drift{0%,100%{transform:translate(-9%,55%) rotate(-4deg)}50%{transform:translate(10%,-95%) rotate(4deg)}}
+@keyframes snowfall{from{transform:translate(-8px,-8px)}to{transform:translate(8px,101dvh)}}
+#app{position:relative}
+.scene,.questions,.movie{background:transparent}
+.scene,.movie{height:100dvh;min-height:0}
+.scene:before,.questions:before{content:"";position:fixed;inset:0;background:var(--photo) center/contain no-repeat;pointer-events:none}
+.questions:after{content:"";position:fixed;inset:0;background:#0006;pointer-events:none}
+.panel{z-index:1}
+body[data-step=result] .winter{visibility:hidden}
+@media(max-aspect-ratio:4/3){
+ .rail{width:100%;height:max(0px,calc((100dvh - 75vw)/2));bottom:auto}
+ .right{top:auto;bottom:0}
+ .left{display:flex;align-items:center;justify-content:space-evenly}
+ .left img:nth-child(n){position:static;width:min(17vw,14dvh);height:66%}
+ .right .arrow{width:min(17vw,14dvh);height:46%;top:40%;left:68%;animation-name:float}
+}
+@media(prefers-reduced-motion:reduce){.rail img,.rail .arrow,.rail i{animation-play-state:paused}}
