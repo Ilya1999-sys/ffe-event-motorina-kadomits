@@ -1,5 +1,25 @@
 import {paintTable} from './table.js';
 
+const counterId = Number(document.querySelector('meta[name="metrika-id"]')?.content);
+const measure = counterId > 0 && location.hostname === 'ffe-events.ru'
+ && !new URLSearchParams(location.search).has('preview');
+if (measure) {
+ window.ym = window.ym || function(){ (window.ym.a ||= []).push(arguments); };
+ window.ym.l = Date.now();
+ const tag = document.createElement('script');
+ tag.async = true;
+ tag.src = 'https://mc.yandex.ru/metrika/tag.js?id='+counterId;
+ document.head.append(tag);
+ window.ym(counterId,'init',{webvisor:false,clickmap:false,trackLinks:false});
+}
+function goal(name){ if(measure) window.ym(counterId,'reachGoal',name); }
+const milestones = {video:'cafe_enter',menu:'menu_open',design:'task_1_done',slogan:'task_2_done',
+ card:'task_3_done',letter:'task_4_done',result:'task_5_done'};
+const achieved = new Set();
+function milestone(name){
+ if(name && !achieved.has(name)){achieved.add(name);goal(name);}
+}
+
 const root = document.querySelector('#app');
 const cups = [
  ['01-chalet','Домик с огоньком'],['02-bullfinch','Снегирь'],['03-bow','Бант'],
@@ -25,6 +45,7 @@ const $ = selector => root.querySelector(selector);
 function go(step,replace=false){
  const url = new URL(location.href);url.hash=step;
  history[replace?'replaceState':'pushState']({step,round},'',url);
+ milestone(milestones[step]);
  render(step);
 }
 window.addEventListener('popstate',event=>event.state?.round===round ? render(event.state.step) : go('outside',true));
@@ -113,7 +134,9 @@ async function result(){
    </a></section>`;
  window.scrollTo(0,0);
  const canvas=$('canvas'),save=$('nav button'),status=$('[role=status]');
+ $('.promo').addEventListener('click',()=>goal('telegram_click'));
  $('.restart').onclick=()=>{
+   achieved.clear();
    round=crypto.randomUUID();
    state=blankAnswers();
    go('outside',true);
@@ -122,9 +145,10 @@ async function result(){
  };
  try{
   await paintTable(canvas,{cup:cups[state.cup][0],paper:papers[state.paper][0],slogan:state.words.map(i=>words[i]).join(' '),letter:state.letter});
+  if(canvas.isConnected) milestone('result_ready');
   save.disabled=false;
  }catch{status.textContent='Не удалось загрузить иллюстрацию. ';const retry=document.createElement('button');retry.textContent='Попробовать ещё раз';retry.onclick=result;status.append(retry)}
- save.onclick=()=>canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Мой праздничный стол.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)});
+ save.onclick=()=>canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Мой праздничный стол.png';a.click();goal('png_download');setTimeout(()=>URL.revokeObjectURL(url),2000)});
 }
 function render(step){
  document.body.dataset.step=step;
